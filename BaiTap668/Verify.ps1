@@ -12,6 +12,14 @@ if (Test-Path -LiteralPath $vswhere) {
 if (-not $taskMSBuild) { throw 'Can cai Visual Studio voi .NET desktop development.' }
 $taskLocalDb = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
 if (-not $taskLocalDb) { throw 'Can cai SQL Server Express LocalDB va them SqlLocalDB.exe vao PATH.' }
+$taskVersions = & $taskLocalDb.Source versions
+Write-Output $taskVersions
+$taskInstalled = @($taskVersions | ForEach-Object {
+    if ($_ -match '(\d+\.\d+\.\d+\.\d+)') { [version]$matches[1] }
+})
+$taskVersion = $taskInstalled | Where-Object { $_.Major -eq 16 } | Select-Object -First 1
+if (-not $taskVersion) { $taskVersion = $taskInstalled | Sort-Object -Descending | Select-Object -First 1 }
+if (-not $taskVersion) { throw 'Khong tim thay phien ban LocalDB da cai.' }
 
 & $taskMSBuild (Join-Path $root 'BaiTap668.sln') /m /t:Build "/p:Configuration=$Configuration" /verbosity:minimal /nologo
 if ($LASTEXITCODE -ne 0) { throw 'Build khong thanh cong.' }
@@ -25,14 +33,33 @@ $images = Join-Path $root 'images'
 [void][IO.Directory]::CreateDirectory($images)
 $created = $false
 try {
-    & $taskLocalDb.Source create $taskInstance -s
+    & $taskLocalDb.Source create $taskInstance $taskVersion.ToString(2)
     if ($LASTEXITCODE -ne 0) { throw 'Khong khoi tao duoc SQL Server LocalDB.' }
     $created = $true
     $connection = New-Object System.Data.SqlClient.SqlConnection(
         "Server=(localdb)\$taskInstance;Database=master;Integrated Security=True;Encrypt=False"
     )
     try {
-        $connection.Open()
+        $taskConnected = $false
+        foreach ($attempt in 1..3) {
+            & $taskLocalDb.Source start $taskInstance
+            try {
+                $connection.Open()
+                $taskConnected = $true
+                break
+            } catch {
+                if ($attempt -lt 3) { Start-Sleep -Seconds 2 }
+            }
+        }
+        if (-not $taskConnected) {
+            $taskErrorLog = Join-Path $env:LOCALAPPDATA "Microsoft\Microsoft SQL Server Local DB\Instances\$taskInstance\error.log"
+            if (Test-Path -LiteralPath $taskErrorLog) {
+                $taskError = Get-Content -LiteralPath $taskErrorLog -Tail 60
+                $taskError | Write-Output
+                $taskError | Set-Content -LiteralPath (Join-Path $images 'localdb-startup.txt') -Encoding UTF8
+            }
+            throw 'LocalDB khong khoi dong duoc; xem images/localdb-startup.txt neu co.'
+        }
         $sql = [IO.File]::ReadAllText((Join-Path $root 'Database\ScriptDB.sql'))
         foreach ($db in @('LibraryDB','ClinicDB','BilliardsDB')) {
             $taskLogName = $db + '_log'
@@ -95,7 +122,6 @@ try {
 } finally {
     if ($created) {
         & $taskLocalDb.Source stop $taskInstance -k | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Khong dung duoc instance kiem thu; giu file du lieu.' }
         & $taskLocalDb.Source delete $taskInstance | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Khong xoa duoc instance kiem thu; giu file du lieu.' }
     }
