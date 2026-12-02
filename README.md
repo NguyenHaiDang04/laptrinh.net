@@ -5,23 +5,23 @@
 
 | Bài | Bài nộp và hướng dẫn |
 |---|---|
-| 6.6 | [Quản lý thư viện](BaiTap668/Library/README.md) |
-| 6.7 | [Phòng khám và kê đơn](BaiTap668/Clinic/README.md) |
-| 6.8 | [Bàn bida và dịch vụ](BaiTap668/Billiards/README.md) |
+| 6.6 | [Quản lý thư viện](baitap%2802-12%29/Library/README.md) |
+| 6.7 | [Phòng khám và kê đơn](baitap%2802-12%29/Clinic/README.md) |
+| 6.8 | [Bàn bida và dịch vụ](baitap%2802-12%29/Billiards/README.md) |
 
 Bản cập nhật ngày 02/12/2026: build Release, **59/59 kiểm tra đạt**, mỗi bài có 5 ảnh chức năng.
 
-Mở [BaiTap668.sln](BaiTap668.sln); chạy [script SQL](BaiTap668/Database/ScriptDB.sql), sửa App.config và chọn Library / Clinic / Billiards làm Startup Project.
+Mở [BaiTap668.sln](BaiTap668.sln); chạy [script SQL](baitap%2802-12%29/Database/ScriptDB.sql), sửa App.config và chọn Library / Clinic / Billiards làm Startup Project.
 
-[Báo cáo, hướng dẫn chi tiết và 15 ảnh](BaiTap668/README.md) · [Nhật ký kiểm tra](BaiTap668/images/verification.txt) · [GitHub Actions](https://github.com/NguyenHaiDang04/laptrinh.net/actions/workflows/baitap668-csdl.yml)
+[Báo cáo, hướng dẫn chi tiết và 15 ảnh](baitap%2802-12%29/README.md) · [Nhật ký kiểm tra](baitap%2802-12%29/images/verification.txt) · [GitHub Actions](https://github.com/NguyenHaiDang04/laptrinh.net/actions/workflows/baitap668-csdl.yml)
 
 | Màn hình | Thư viện | Phòng khám | Bida |
 |---|---|---|---|
-| Tổng quan | ![Tổng quan](BaiTap668/images/library/01_main_screen.png) | ![Tổng quan](BaiTap668/images/clinic/01_main_screen.png) | ![Tổng quan](BaiTap668/images/billiards/01_main_screen.png) |
-| CRUD | ![CRUD](BaiTap668/images/library/02_crud_screen.png) | ![CRUD](BaiTap668/images/clinic/02_crud_screen.png) | ![CRUD](BaiTap668/images/billiards/02_crud_screen.png) |
-| Nghiệp vụ | ![Nghiệp vụ](BaiTap668/images/library/03_transaction_screen.png) | ![Nghiệp vụ](BaiTap668/images/clinic/03_transaction_screen.png) | ![Nghiệp vụ](BaiTap668/images/billiards/03_transaction_screen.png) |
-| Báo cáo | ![Báo cáo](BaiTap668/images/library/04_report_screen.png) | ![Báo cáo](BaiTap668/images/clinic/04_report_screen.png) | ![Báo cáo](BaiTap668/images/billiards/04_report_screen.png) |
-| Xử lý lỗi | ![Xử lý lỗi](BaiTap668/images/library/05_error_handling.png) | ![Xử lý lỗi](BaiTap668/images/clinic/05_error_handling.png) | ![Xử lý lỗi](BaiTap668/images/billiards/05_error_handling.png) |
+| Tổng quan | ![Tổng quan](baitap%2802-12%29/images/library/01_main_screen.png) | ![Tổng quan](baitap%2802-12%29/images/clinic/01_main_screen.png) | ![Tổng quan](baitap%2802-12%29/images/billiards/01_main_screen.png) |
+| CRUD | ![CRUD](baitap%2802-12%29/images/library/02_crud_screen.png) | ![CRUD](baitap%2802-12%29/images/clinic/02_crud_screen.png) | ![CRUD](baitap%2802-12%29/images/billiards/02_crud_screen.png) |
+| Nghiệp vụ | ![Nghiệp vụ](baitap%2802-12%29/images/library/03_transaction_screen.png) | ![Nghiệp vụ](baitap%2802-12%29/images/clinic/03_transaction_screen.png) | ![Nghiệp vụ](baitap%2802-12%29/images/billiards/03_transaction_screen.png) |
+| Báo cáo | ![Báo cáo](baitap%2802-12%29/images/library/04_report_screen.png) | ![Báo cáo](baitap%2802-12%29/images/clinic/04_report_screen.png) | ![Báo cáo](baitap%2802-12%29/images/billiards/04_report_screen.png) |
+| Xử lý lỗi | ![Xử lý lỗi](baitap%2802-12%29/images/library/05_error_handling.png) | ![Xử lý lỗi](baitap%2802-12%29/images/clinic/05_error_handling.png) | ![Xử lý lỗi](baitap%2802-12%29/images/billiards/05_error_handling.png) |
 
 ---
 

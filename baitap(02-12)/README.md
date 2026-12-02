@@ -19,7 +19,7 @@ Ba chương trình dùng C# WinForms, .NET Framework 4.8, ADO.NET và SQL Server
 ## 2. Cấu trúc và cách xử lý
 
 ~~~text
-BaiTap668/
+baitap(02-12)/
 ├── BaiTap668.sln
 ├── Database/ScriptDB.sql
 ├── Library/       DTO/ DAL/ BUS/ GUI/ Program.cs App.config
@@ -90,13 +90,13 @@ Bản ngày **02/12/2026** đã build cấu hình Release, chạy trên Windows 
 Mở PowerShell tại thư mục repository và chạy:
 
 ~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\BaiTap668\Verify.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\baitap(02-12)\Verify.ps1"
 ~~~
 
 Trên máy đang lưu bài, có thể chạy từ thư mục bất kỳ bằng đường dẫn đầy đủ:
 
 ~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\G\laptrinhnet\laptrinh.net\BaiTap668\Verify.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\G\laptrinhnet\laptrinh.net\baitap(02-12)\Verify.ps1"
 ~~~
 
 Script tự tìm MSBuild của Visual Studio, tạo instance LocalDB riêng và chạy script SQL hai lần. Sau khi kiểm tra, script dừng/xóa instance tạm và dọn dữ liệu thử. Kết quả nằm trong images/verification.txt; dòng cuối khi đạt là **PASS: 59 checks; SQL Server LocalDB + real WinForms.**

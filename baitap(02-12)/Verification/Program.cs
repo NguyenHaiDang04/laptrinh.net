@@ -27,7 +27,7 @@ namespace Verification
             Console.OutputEncoding = new System.Text.UTF8Encoding(false);
             if (args.Length != 1)
             {
-                Console.Error.WriteLine("Chay BaiTap668/Verify.ps1 de tao CSDL kiem thu rieng.");
+                Console.Error.WriteLine("Chay baitap(02-12)/Verify.ps1 de tao CSDL kiem thu rieng.");
                 return 1;
             }
             output = Path.GetFullPath(args[0]);
