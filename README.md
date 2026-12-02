@@ -3,6 +3,14 @@
 - **Sinh viên:** Nguyễn Hải Đăng – **24810320310** – **D19QTANM1**
 - **Đề tài:** Quản lý thư viện, phòng khám và câu lạc bộ bida.
 
+| Bài | Bài nộp và hướng dẫn |
+|---|---|
+| 6.6 | [Quản lý thư viện](BaiTap668/Library/README.md) |
+| 6.7 | [Phòng khám và kê đơn](BaiTap668/Clinic/README.md) |
+| 6.8 | [Bàn bida và dịch vụ](BaiTap668/Billiards/README.md) |
+
+Bản cập nhật ngày 02/12/2026: build Release, **59/59 kiểm tra đạt**, mỗi bài có 5 ảnh chức năng.
+
 Mở [BaiTap668.sln](BaiTap668.sln); chạy [script SQL](BaiTap668/Database/ScriptDB.sql), sửa App.config và chọn Library / Clinic / Billiards làm Startup Project.
 
 [Báo cáo, hướng dẫn chi tiết và 15 ảnh](BaiTap668/README.md) · [Nhật ký kiểm tra](BaiTap668/images/verification.txt) · [GitHub Actions](https://github.com/NguyenHaiDang04/laptrinh.net/actions/workflows/baitap668-csdl.yml)

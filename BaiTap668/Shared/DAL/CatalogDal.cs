@@ -9,7 +9,11 @@ namespace BaiTap668.Shared.DAL
     {
         private readonly Db db;
         private readonly CatalogDefinition def;
-        public CatalogDal(Db db, CatalogDefinition def) { this.db = db; this.def = def; }
+        public CatalogDal(Db db, CatalogDefinition def)
+        {
+            this.db = db;
+            this.def = def;
+        }
         public DataTable Search(string keyword)
         {
             string filter = string.Join(" OR ", new[] { def.Key }.Concat(def.Fields.Select(f => f.Name))
@@ -20,7 +24,9 @@ namespace BaiTap668.Shared.DAL
             using (var cmd = Db.Command(cn, null, "SELECT * FROM [" + def.Table + "] WHERE " + filter + " ORDER BY [" + def.Key + "]", Db.P("@q", "%" + literal + "%")))
             using (var reader = cmd.ExecuteReader())
             {
-                var dt = new DataTable(); dt.Load(reader); return dt; // Connected Model.
+                var dt = new DataTable();
+                dt.Load(reader);
+                return dt; // Connected Model.
             }
         }
         public void Save(object key, object[] values)
@@ -36,7 +42,8 @@ namespace BaiTap668.Shared.DAL
                 sql = "UPDATE [" + def.Table + "] SET " + string.Join(",", columns.Select((c, i) => c + "=@p" + i)) + " WHERE [" + def.Key + "]=@id";
                 args.Add(Db.P("@id", key));
             }
-            if (db.Execute(sql, args.ToArray()) != 1) throw new InvalidOperationException("Bản ghi đã thay đổi. Hãy tải lại.");
+            if (db.Execute(sql, args.ToArray()) != 1)
+                throw new InvalidOperationException("Bản ghi đã thay đổi. Hãy tải lại.");
         }
         public void Delete(object key)
         {

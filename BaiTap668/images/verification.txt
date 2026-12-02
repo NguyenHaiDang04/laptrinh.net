@@ -1,4 +1,4 @@
-2026-11-13 13:43:52Z
+2026-12-02 06:52:16Z
 PASS Library.GUI loads in design host without database initialization
 PASS Clinic.GUI loads in design host without database initialization
 PASS Billiards.GUI loads in design host without database initialization
@@ -6,6 +6,11 @@ PASS Library book create/update/search
 PASS Library book delete
 PASS Library reader CRUD
 PASS Library SQL injection literal
+PASS Library duplicate reader email rejected: Dữ liệu đã tồn tại. Kiểm tra email hoặc số điện thoại bị trùng.
+PASS Library invalid reader email rejected: Email độc giả không hợp lệ.
+PASS Library fractional stock rejected: Số sách phải là số nguyên không âm.
+PASS Library zero borrow quantity rejected: Chọn độc giả và sách với số lượng dương.
+PASS Library past return deadline rejected: Hạn trả phải ở tương lai.
 PASS Library expired card rejected: Thẻ độc giả đã hết hạn hoặc không tồn tại.
 PASS Library expired card leaves no loan
 PASS Library borrow deducts stock
@@ -14,12 +19,20 @@ PASS Library multi-line insufficient stock rollback: Không đủ sách: 3
 PASS Library rollback header and earlier stock
 PASS Library reader-based overdue query and status
 PASS Library GROUP BY genre statistics
+PASS Library referenced book cannot be deleted: Không thể xóa: dữ liệu đang được sử dụng trong chứng từ.
+PASS Library referenced reader cannot be deleted: Không thể xóa: dữ liệu đang được sử dụng trong chứng từ.
+PASS Library reader card uses a date picker
 PASS Library return restores stock
 PASS Library duplicate return prevented: Phiếu đã trả hoặc không tồn tại.
 PASS Library return overdue loan excludes alert
 PASS Clinic phone SQL injection literal
+PASS Clinic negative drug price rejected: Đơn giá không được âm.
+PASS Clinic fractional stock rejected: Tồn kho phải là số nguyên không âm.
+PASS Clinic invalid phone rejected: Kiểm tra họ tên, điện thoại, năm sinh và triệu chứng.
+PASS Clinic zero restock quantity rejected: Chọn thuốc và số lượng nhập dương.
 PASS Clinic drug CRUD
 PASS Clinic new/existing patient admission
+PASS Clinic blank dosage rejected before transaction: Kiểm tra số lượng, liều dùng; không được trùng thuốc.
 PASS Clinic exact exam + drug total
 PASS Clinic prescription deducts stock
 PASS Clinic duplicate prescription prevented: Hồ sơ đã có đơn thuốc.
@@ -31,6 +44,9 @@ PASS Clinic invoice preserves historical unit price
 PASS Clinic duplicate payment rejected: Đơn đã thanh toán hoặc không tồn tại.
 PASS Clinic paid invoice status
 PASS Billiards duplicate open rejected: Bàn không trống.
+PASS Billiards rental can be added without inventory tracking
+PASS Billiards zero service quantity rejected: Dịch vụ không trùng, số lượng phải là số nguyên dương.
+PASS Billiards invalid draft does not create detail rows
 PASS Billiards server price ignores modified client price
 PASS Billiards draft does not deduct stock before checkout
 PASS Billiards 15-minute blocks + saved services
@@ -42,4 +58,4 @@ PASS Billiards duplicate checkout rejected: Bàn chưa mở hoặc đã thanh to
 PASS Billiards insufficient service checkout rollback: Không đủ tồn dịch vụ: 2
 PASS Billiards rollback restores earlier service stock
 PASS Billiards rollback leaves table and bill open
-PASS: 43 checks; SQL Server LocalDB + real WinForms.
+PASS: 59 checks; SQL Server LocalDB + real WinForms.

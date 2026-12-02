@@ -1,104 +1,107 @@
-# Bài 6.6–6.7–6.8: Thư viện, phòng khám và câu lạc bộ bida
-
-## 1. Thông tin sinh viên
+# BÁO CÁO BÀI TẬP 6.6, 6.7 VÀ 6.8
 
 - **Họ tên:** Nguyễn Hải Đăng
 - **Mã sinh viên:** 24810320310
 - **Lớp:** D19QTANM1
-- **Bài 6.6:** Library Management System.
-- **Bài 6.7:** Clinic & Pharmacy Management System.
-- **Bài 6.8:** Billiards Club Management System.
+- **Môn học:** Lập trình .NET
+- **Repository:** [NguyenHaiDang04/laptrinh.net](https://github.com/NguyenHaiDang04/laptrinh.net)
 
-## 2. Cài đặt
+## 1. Nội dung bài làm
 
-1. Cài Visual Studio 2022, workload **.NET desktop development**, .NET Framework **4.8 Developer Pack**, SQL Server/LocalDB và SSMS.
-2. Trong SSMS chạy [Database/ScriptDB.sql](Database/ScriptDB.sql) của thư mục bài này để tạo LibraryDB, ClinicDB, BilliardsDB và dữ liệu mẫu. Script không DROP hay xóa dữ liệu cũ. Các bảng mới chỉ được tạo và seed ở lần chạy đầu.
-3. Mở [BaiTap668.sln](BaiTap668.sln) (hoặc solution cùng tên ở gốc repository).
-4. Sửa connectionStrings trong App.config của project tương ứng. Mặc định là `(localdb)\\MSSQLLocalDB`, Windows Authentication. Nếu dùng SQL Server Express, đổi Data Source thành `.\\SQLEXPRESS`.
-5. Chọn **Library**, **Clinic** hoặc **Billiards** làm Startup Project → Build → F5. Không chọn Shared hoặc Verification.
+| Bài | Chương trình | Mã nguồn và 5 ảnh chức năng |
+|---|---|---|
+| 6.6 | Quản lý mượn trả sách thư viện | [Library](Library/README.md) |
+| 6.7 | Quản lý phòng khám và kê đơn thuốc | [Clinic](Clinic/README.md) |
+| 6.8 | Quản lý bàn bida và dịch vụ | [Billiards](Billiards/README.md) |
 
-Không cần NuGet. ADO.NET sử dụng System.Data.SqlClient của .NET Framework. Mỗi project có DTO, DAL, BUS, GUI, Program.cs, App.config. MainForm có đủ **MainForm.cs / MainForm.Designer.cs / MainForm.resx** và metadata DependentUpon trong .csproj để mở bằng View Designer. Các tab CRUD được gắn CatalogPanel dùng chung khi chạy; Designer hiển thị vùng chứa các tab này và không kết nối CSDL.
+Ba chương trình dùng C# WinForms, .NET Framework 4.8, ADO.NET và SQL Server. Giao diện gồm các tab, ô nhập, nút bấm và DataGridView. Không cần cài gói NuGet.
 
-```text
+## 2. Cấu trúc và cách xử lý
+
+~~~text
 BaiTap668/
-  Database/ScriptDB.sql
-  Library/     DTO/ DAL/ BUS/ GUI/ Program.cs App.config Library.csproj
-  Clinic/      DTO/ DAL/ BUS/ GUI/ Program.cs App.config Clinic.csproj
-  Billiards/   DTO/ DAL/ BUS/ GUI/ Program.cs App.config Billiards.csproj
-  Shared/      DTO/ DAL/ BUS/ GUI/
-  Verification/
-  images/
-  BaiTap668.sln
-  Verify.ps1
-  README.md
-```
+├── BaiTap668.sln
+├── Database/ScriptDB.sql
+├── Library/       DTO/ DAL/ BUS/ GUI/ Program.cs App.config
+├── Clinic/        DTO/ DAL/ BUS/ GUI/ Program.cs App.config
+├── Billiards/     DTO/ DAL/ BUS/ GUI/ Program.cs App.config
+├── Shared/        các hàm kết nối, nhập danh mục và hiển thị dùng chung
+├── Verification/  chương trình kiểm tra
+├── images/        mỗi bài 5 ảnh và nhật ký kết quả
+├── Verify.ps1
+└── README.md
+~~~
 
-GUI gọi BUS; BUS kiểm tra dữ liệu và chuyển DTO cho DAL. Giá trị đầu vào được bind bằng SqlParameter. CRUD chỉ lấy tên bảng/cột từ định nghĩa cố định. Shared được phát triển từ thư viện dùng chung của bài 6.1–6.2, bản namespace riêng để không ảnh hưởng bài cũ.
+- **DTO:** dữ liệu phiếu mượn, hồ sơ, đơn thuốc và lượt chơi.
+- **GUI:** lấy dữ liệu trên form, gọi BUS và nạp kết quả lên bảng.
+- **BUS:** kiểm tra trường bắt buộc, số lượng, ngày, điện thoại và nghiệp vụ.
+- **DAL:** truy vấn SQL có tham số, thực hiện SqlTransaction.
+- **Shared:** dùng lại phần kết nối và form nhập danh mục giữa ba bài. CatalogPanel gọi BUS, BUS gọi DAL; tên bảng/cột được định nghĩa cố định trong code.
 
-## 3. Hướng dẫn chức năng
+Các form có MainForm.cs, MainForm.Designer.cs và MainForm.resx. Các tab nghiệp vụ có thể mở bằng View Designer. Vùng nhập danh mục được tạo bằng các control WinForms trong CatalogPanel khi chạy chương trình.
 
-### Bài 6.6 – Thư viện
+## 3. Hướng dẫn chạy
 
-- **Quản lý đầu sách / độc giả:** thêm, sửa, xóa, tìm kiếm; số lượng sách là số nguyên không âm; email duy nhất; hạn thẻ nhập yyyy-MM-dd.
-- **Lập phiếu mượn:** chọn độc giả, hạn trả, đầu sách và số lượng → Thêm sách → Lưu phiếu. Sách trùng được gộp. Hạn thẻ được kiểm tra với GETDATE trên SQL Server, hạn trả phải ở tương lai. Một transaction tạo phiếu, chi tiết và trừ sách. Thiếu bất kỳ sách nào rollback toàn bộ.
-- **Phiếu mượn:** lọc theo độc giả và trạng thái (Tất cả/Đang mượn/Đã trả/Quá hạn). Trả sách xác nhận hoàn trả **toàn bộ phiếu**, cập nhật trạng thái bằng parameterized UPDATE và cộng lại số sách trong cùng transaction. Không cho trả hai lần.
-- **Cảnh báo quá hạn:** dùng SqlDataReader đọc những phiếu HanTra < GETDATE và chưa trả. Khi tải danh sách, cập nhật phiếu đang mượn đã quá hạn thành Quá hạn; phiếu này vẫn trả được bình thường.
-- **Thống kê:** GROUP BY thể loại, đếm số phiếu khác nhau trong mỗi thể loại và tổng số cuốn đã mượn; bao gồm cả lịch sử phiếu đã trả.
+1. Máy cần Windows, Visual Studio có **.NET desktop development**, **.NET Framework 4.8 Developer Pack** và SQL Server Express LocalDB.
+2. Tải và giải nén toàn bộ thư mục bài, gồm cả Shared và Database.
+3. Mở SSMS, kết nối **(localdb)\MSSQLLocalDB**, chạy [Database/ScriptDB.sql](Database/ScriptDB.sql). Script tạo LibraryDB, ClinicDB, BilliardsDB và dữ liệu mẫu; không xóa dữ liệu cũ.
+4. Mở [BaiTap668.sln](BaiTap668.sln).
+5. Bấm phải project **Library**, **Clinic** hoặc **Billiards** → **Set as Startup Project**.
+6. Chọn **Build Solution**, sau đó nhấn **F5**.
+7. Khi đổi sang bài khác, chọn lại Startup Project tương ứng. Shared là thư viện dùng chung, Verification dùng để kiểm tra.
 
-### Bài 6.7 – Phòng khám
+Nếu dùng SQL Server khác, sửa Data Source trong App.config của project cần chạy, ví dụ **.\SQLEXPRESS**, rồi build lại. Chương trình chưa có đăng nhập vì đề ba bài không yêu cầu chức năng này.
 
-- **Tiếp nhận:** nhập điện thoại → Tra cứu. Khách mới nhập họ tên/năm sinh/triệu chứng; khách cũ tái sử dụng mã bệnh nhân → Tạo hồ sơ khám. Điện thoại 9–15 chữ số, năm sinh hợp lệ.
-- **Danh mục thuốc:** CRUD, cập nhật giá và số lượng tồn; không được âm hoặc nhập tồn lẻ. Có thể nhập thêm tồn bằng tăng số lượng tồn trong CRUD; lớp BUS/DAL cũng có Restock để cộng số lượng nguyên dương.
-- **Kê đơn:** chọn mã hồ sơ, nhập chẩn đoán và tiền khám; thêm từng thuốc kèm số lượng/liều dùng → Lưu & Xuất đơn. Một hồ sơ có một đơn; đơn không thuốc vẫn cho phép để thu tiền khám. Transaction tạo đơn, chi tiết, trừ tồn và lưu chẩn đoán. Thiếu thuốc rollback toàn bộ, không trừ riêng các dòng trước đó.
-- **Thanh toán:** chọn đơn ở tab Đơn thuốc → Thanh toán. Tổng = tiền khám + số lượng × đơn giá thuốc. Chi tiết đơn lưu **DonGia tại thời điểm kê** để không đổi hóa đơn cũ khi sửa giá thuốc. Không cho thanh toán hai lần.
-- **In hóa đơn:** Xem hóa đơn → Xem trước / In dùng PrintDocument và PrintPreviewDialog, có chia trang; cần máy in hoặc máy in PDF được cài trên Windows. Có thể xuất TXT. Dữ liệu bệnh nhân và tên thuốc trong script là dữ liệu giả để thực hành, không phải đơn điều trị thực tế.
+## 4. Đối chiếu yêu cầu đề
 
-### Bài 6.8 – Bida
+| Bài | Yêu cầu | Phần đã thực hiện |
+|---|---|---|
+| 6.6 | Bốn bảng theo đề | DocGia, DauSach, PhieuMuon, ChiTietMuon |
+| 6.6 | CRUD đầu sách, độc giả qua các tầng | Tab quản lý đầu sách/độc giả, kiểm tra số lượng nguyên, tên và email |
+| 6.6 | Kiểm tra hạn thẻ khi mượn | So sánh NgayHetHanThe với GETDATE trong transaction; ngày trên form dùng DateTimePicker |
+| 6.6 | Mượn, lọc theo độc giả và trạng thái, trả sách | Tạo phiếu nhiều đầu sách, trừ sách; UPDATE trạng thái trả và cộng lại tồn trong cùng transaction; chặn trả trùng |
+| 6.6 | Quá hạn và thống kê | SqlDataReader đọc phiếu chưa trả đã quá hạn; GROUP BY thể loại |
+| 6.7 | Năm bảng theo đề | BenhNhan, HoSoKham, Thuoc, DonThuoc, ChiTietDonThuoc |
+| 6.7 | Tra cứu điện thoại, tiếp nhận và danh mục thuốc | SqlParameter cho điện thoại, tạo hồ sơ mới; thêm/sửa/xóa thuốc, cập nhật giá và tồn |
+| 6.7 | Kê đơn và trừ kho bằng SqlTransaction | Tạo đơn, chi tiết, lưu chẩn đoán và trừ thuốc; thiếu một thuốc thì rollback toàn bộ |
+| 6.7 | Tính tiền, thanh toán và hóa đơn | Tiền khám + tiền thuốc, chuyển Đã thanh toán, xem hóa đơn, xem trước/in và xuất TXT |
+| 6.8 | Bốn bảng theo đề | BanBida, MenuDichVu, HoaDon, ChiTietHoaDon |
+| 6.8 | Sơ đồ bàn và mở bàn | Button sinh từ SQL; xanh là Trống, cam là Đang chơi; mở bàn ghi GETDATE và tạo hóa đơn |
+| 6.8 | DataTable và SqlDataAdapter | Nạp món lên lưới, thêm/tăng món, sửa trực tiếp số lượng rồi lưu dịch vụ |
+| 6.8 | Tính giờ và thanh toán bằng SqlTransaction | Làm tròn lên block 15 phút, tính tiền, trừ tồn và trả bàn về Trống; lỗi thì rollback |
+| 6.8 | Thuê gậy không trừ tồn | Bỏ chọn Trừ tồn kho khi thêm dịch vụ thuê; đồ ăn/nước uống chọn ô này |
 
-- **Sơ đồ bàn:** nút xanh là Trống, cam là Đang chơi. Chọn bàn → Mở bàn; transaction tạo hóa đơn với GETDATE và đổi trạng thái bàn. Ngăn mở bàn trùng bằng khóa giao dịch và unique index hóa đơn đang mở.
-- **Gọi dịch vụ:** chọn món và số lượng → Thêm / Tăng món. SqlDataAdapter nạp DataTable lên lưới; có thể sửa **SoLuong** trực tiếp. Lưu dịch vụ trước khi đổi bàn; nếu muốn bỏ các thay đổi chưa lưu sẽ có xác nhận. Label tổng hiển thị các dịch vụ **đã lưu**, cập nhật thời gian mỗi giây.
-- **Thanh toán:** lưu dịch vụ rồi tính thời gian theo **block 15 phút làm tròn lên, tối thiểu 1 block**. Ví dụ 31 phút = 3 block = 0,75 giờ. Transaction trừ tồn dịch vụ, lưu giờ kết thúc/tiền giờ/tiền dịch vụ/trạng thái hóa đơn và trả bàn về Trống. Thiếu tồn rollback, bàn và hóa đơn tiếp tục mở.
-- **Thuê gậy:** MenuDichVu bổ sung QuanLyTon (bit); 0 = dịch vụ thuê không trừ kho, 1 = hàng tiêu hao. Dữ liệu mẫu Thuê gậy Carbon có QuanLyTon=0. Dịch vụ thêm bằng CRUD mặc định là hàng tiêu hao; muốn tạo loại thuê mới đặt QuanLyTon=0 trong CSDL. Không suy đoán loại dịch vụ bằng tên.
-- **Giá lịch sử:** HoaDon bổ sung GiaGio để giữ giá bàn lúc mở; chi tiết giữ DonGia lần đầu lưu dịch vụ. DAL đọc lại đơn giá phía server, không tin giá do lưới gửi lên.
-- **Báo cáo hóa đơn:** xem thời gian, tiền giờ, tiền dịch vụ, tổng tiền của những lượt chơi đã thanh toán.
+Để giữ đúng giá tại thời điểm sử dụng, ChiTietDonThuoc có thêm DonGia, HoaDon có thêm GiaGio. MenuDichVu có thêm QuanLyTon để phân biệt hàng tiêu hao với dịch vụ thuê.
 
-## 4. Hình ảnh chương trình chạy thực tế
+## 5. Thao tác thử nhanh
 
-Ảnh được tạo từ form WinForms đang chạy với SQL Server LocalDB bằng DrawToBitmap, không phải mockup. [Nhật ký kiểm tra](images/verification.txt) ghi kết quả thực thi. Chức năng in có trong ứng dụng; bộ kiểm tra tự động xác minh nội dung hóa đơn, không gửi lệnh in giấy.
+- **Thư viện:** chọn độc giả còn hạn → tab Lập phiếu mượn → chọn sách/số lượng → Thêm sách → Lưu phiếu. Quay lại Phiếu mượn để lọc và trả sách. Độc giả mẫu thứ hai đã hết hạn để thử lỗi.
+- **Phòng khám:** nhập điện thoại → Tra cứu → nhập bệnh nhân mới nếu chưa có → Tạo hồ sơ. Sang Kê đơn chọn hồ sơ, nhập chẩn đoán, tiền khám, thuốc, số lượng và liều dùng → Lưu & Xuất đơn. Chọn đơn để thanh toán và xem hóa đơn.
+- **Bida:** chọn bàn xanh → Mở bàn → chọn dịch vụ → Thêm/Tăng món → Lưu dịch vụ → Thanh toán. Khi đổi bàn, lưu các thay đổi trước hoặc xác nhận bỏ thay đổi chưa lưu.
 
-### Thư viện
+Danh mục: bấm **Tạo mới** trước khi thêm. Muốn sửa thì chọn dòng cũ rồi bấm **Lưu**. Dữ liệu đã có chứng từ được khóa ngoại bảo vệ khi xóa.
 
-![Tổng quan phiếu mượn](images/library/01_main_screen.png)
-![CRUD đầu sách](images/library/02_crud_screen.png)
-![Lập phiếu mượn](images/library/03_transaction_screen.png)
-![Cảnh báo quá hạn](images/library/04_report_screen.png)
-![Từ chối thẻ hết hạn](images/library/05_error_handling.png)
+## 6. Kiểm tra và kết quả
 
-### Phòng khám
+Bản ngày **02/12/2026** đã build cấu hình Release, chạy trên Windows với SQL Server LocalDB và đạt **59/59 kiểm tra**. Có đủ **15 ảnh**, mỗi bài 5 ảnh.
 
-![Hồ sơ khám](images/clinic/01_main_screen.png)
-![CRUD thuốc](images/clinic/02_crud_screen.png)
-![Kê đơn](images/clinic/03_transaction_screen.png)
-![Hóa đơn đã thanh toán](images/clinic/04_report_screen.png)
-![Rollback thiếu thuốc](images/clinic/05_error_handling.png)
+[Nhật ký kết quả thực tế](images/verification.txt).
 
-### Bida
+Mở PowerShell tại thư mục repository và chạy:
 
-![Sơ đồ bàn](images/billiards/01_main_screen.png)
-![CRUD dịch vụ](images/billiards/02_crud_screen.png)
-![Gọi dịch vụ trên DataTable](images/billiards/03_transaction_screen.png)
-![Báo cáo thanh toán](images/billiards/04_report_screen.png)
-![Rollback thiếu tồn dịch vụ](images/billiards/05_error_handling.png)
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\BaiTap668\Verify.ps1"
+~~~
 
-## 5. Kiểm tra và tái hiện
+Trên máy đang lưu bài, có thể chạy từ thư mục bất kỳ bằng đường dẫn đầy đủ:
 
-Trong Developer PowerShell for VS 2022, tại thư mục repository:
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\G\laptrinhnet\laptrinh.net\BaiTap668\Verify.ps1"
+~~~
 
-```powershell
-.\\BaiTap668\\Verify.ps1
-```
+Script tự tìm MSBuild của Visual Studio, tạo instance LocalDB riêng và chạy script SQL hai lần. Sau khi kiểm tra, script dừng/xóa instance tạm và dọn dữ liệu thử. Kết quả nằm trong images/verification.txt; dòng cuối khi đạt là **PASS: 59 checks; SQL Server LocalDB + real WinForms.**
 
-Script tạo SQL Server LocalDB tạm riêng, nạp schema/dữ liệu, build solution, chạy kiểm tra và chụp 15 ảnh form, rồi dừng/xóa instance tạm. Cần msbuild và SqlLocalDB.exe trong PATH. Không chạy kiểm tra lên CSDL cá nhân.
+Bộ kiểm tra xác nhận CRUD, tham số SQL, hạn thẻ, lọc trạng thái, quá hạn, tồn kho, tổng tiền, rollback nhiều dòng, chặn thao tác trùng, giá lịch sử và DataTable. Các ảnh được chụp từ form đang chạy; ảnh lỗi hiển thị thông báo của trường hợp BUS đã từ chối. Chưa gửi lệnh in giấy hoặc kiểm tra trên máy thứ hai.
 
-Các ca kiểm tra bao gồm Designer không cần CSDL, CRUD, SQL Injection, hạn thẻ, thiếu sách, trả trùng, quá hạn, thống kê, tiếp nhận bệnh nhân mới/cũ, tổng chi phí, giá thuốc lịch sử, rollback đơn thuốc, thuê gậy không trừ tồn, DataTable tăng số lượng, block giờ và rollback thanh toán. [GitHub Actions](https://github.com/NguyenHaiDang04/laptrinh.net/actions/workflows/baitap668-csdl.yml) chỉ công bố ảnh/log sau khi kiểm tra thành công.
+Xem ảnh và hướng dẫn riêng tại [Thư viện](Library/README.md), [Phòng khám](Clinic/README.md), [Bida](Billiards/README.md).
 

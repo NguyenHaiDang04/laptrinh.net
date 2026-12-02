@@ -1,72 +1,108 @@
 ﻿param([string]$Configuration = 'Release')
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Data
 $root = $PSScriptRoot
-$instance = 'Bt668Verify_' + (Get-Date -Format 'yyyyMMddHHmmss')
-$tempDb = Join-Path $env:TEMP $instance
-New-Item -ItemType Directory -Force $tempDb | Out-Null
+
+$vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+$taskMSBuild = $null
+if (Test-Path -LiteralPath $vswhere) {
+    $taskMSBuild = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\Current\Bin\MSBuild.exe' |
+        Select-Object -First 1
+}
+if (-not $taskMSBuild) { throw 'Can cai Visual Studio voi .NET desktop development.' }
+$taskLocalDb = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
+if (-not $taskLocalDb) { throw 'Can cai SQL Server Express LocalDB va them SqlLocalDB.exe vao PATH.' }
+
+& $taskMSBuild (Join-Path $root 'BaiTap668.sln') /m /t:Build "/p:Configuration=$Configuration" /verbosity:minimal /nologo
+if ($LASTEXITCODE -ne 0) { throw 'Build khong thanh cong.' }
+
+# Instance va thu muc rieng cho moi lan kiem thu.
+$taskInstance = 'Bt668Verify_' + [guid]::NewGuid().ToString('N')
+$taskTempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+$taskTempDb = [IO.Path]::GetFullPath((Join-Path $taskTempRoot $taskInstance))
+$images = Join-Path $root 'images'
+[void][IO.Directory]::CreateDirectory($taskTempDb)
+[void][IO.Directory]::CreateDirectory($images)
 $created = $false
 try {
-    & SqlLocalDB.exe create $instance -s
-    if ($LASTEXITCODE -ne 0) { throw 'Không khởi tạo được SQL Server LocalDB.' }
+    & $taskLocalDb.Source create $taskInstance -s
+    if ($LASTEXITCODE -ne 0) { throw 'Khong khoi tao duoc SQL Server LocalDB.' }
     $created = $true
-    $connection = New-Object System.Data.SqlClient.SqlConnection("Server=(localdb)\$instance;Database=master;Integrated Security=True;Encrypt=False")
-    $connection.Open()
+    $connection = New-Object System.Data.SqlClient.SqlConnection(
+        "Server=(localdb)\$taskInstance;Database=master;Integrated Security=True;Encrypt=False"
+    )
     try {
-        $sql = Get-Content (Join-Path $root 'Database\ScriptDB.sql') -Raw -Encoding UTF8
+        $connection.Open()
+        $sql = [IO.File]::ReadAllText((Join-Path $root 'Database\ScriptDB.sql'))
         foreach ($db in @('LibraryDB','ClinicDB','BilliardsDB')) {
-            $file = (Join-Path $tempDb "$db.mdf").Replace("'", "''")
-            $log = (Join-Path $tempDb "${db}_log.ldf").Replace("'", "''")
-            $sql = $sql.Replace("CREATE DATABASE $db;", "CREATE DATABASE $db ON (NAME=N'$db', FILENAME=N'$file') LOG ON (NAME=N'${db}_log', FILENAME=N'$log');")
+            $taskLogName = $db + '_log'
+            $file = (Join-Path $taskTempDb "$db.mdf").Replace("'", "''")
+            $log = (Join-Path $taskTempDb ($taskLogName + '.ldf')).Replace("'", "''")
+            $sql = $sql.Replace("CREATE DATABASE $db;", "CREATE DATABASE $db ON (NAME=N'$db', FILENAME=N'$file') LOG ON (NAME=N'$taskLogName', FILENAME=N'$log');")
         }
-        foreach ($batch in [regex]::Split($sql, '(?im)^\s*GO\s*\r?$')) {
-            if ($batch.Trim()) {
-                $cmd = $connection.CreateCommand(); $cmd.CommandText = $batch; $cmd.CommandTimeout = 90
-                [void]$cmd.ExecuteNonQuery(); $cmd.Dispose()
+        foreach ($round in 1..2) {
+            foreach ($batch in [regex]::Split($sql, '(?im)^\s*GO[ \t]*\r?$')) {
+                if ([string]::IsNullOrWhiteSpace($batch)) { continue }
+                $cmd = $connection.CreateCommand()
+                try {
+                    $cmd.CommandText = $batch
+                    $cmd.CommandTimeout = 90
+                    [void]$cmd.ExecuteNonQuery()
+                } finally { $cmd.Dispose() }
             }
         }
     } finally { $connection.Dispose() }
-    & msbuild (Join-Path $root 'BaiTap668.sln') /m /t:Rebuild "/p:Configuration=$Configuration" /verbosity:minimal
-    if ($LASTEXITCODE -ne 0) { throw 'Build không thành công.' }
+
     $exe = Join-Path $root "Verification\bin\$Configuration\Verification.exe"
-    $config = "$exe.config"
-    (Get-Content $config -Raw).Replace('(localdb)\MSSQLLocalDB', "(localdb)\$instance") | Set-Content $config -Encoding UTF8
-    $images = Join-Path $root 'images'
-    New-Item -ItemType Directory -Force $images | Out-Null
-    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $configText = [IO.File]::ReadAllText((Join-Path $root 'Verification\App.config'))
+    $configText = $configText.Replace('(localdb)\MSSQLLocalDB', "(localdb)\$taskInstance")
+    [IO.File]::WriteAllText("$exe.config", $configText, (New-Object Text.UTF8Encoding($false)))
+
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $exe
     $startInfo.Arguments = '"' + $images + '"'
     $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
-    $startInfo.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
-    $startInfo.StandardErrorEncoding = New-Object System.Text.UTF8Encoding($false)
-    $process = New-Object System.Diagnostics.Process
+    $startInfo.StandardOutputEncoding = New-Object Text.UTF8Encoding($false)
+    $startInfo.StandardErrorEncoding = New-Object Text.UTF8Encoding($false)
+    $process = New-Object Diagnostics.Process
     $process.StartInfo = $startInfo
-    [void]$process.Start()
-    $outputTask = $process.StandardOutput.ReadToEndAsync()
-    $errorTask = $process.StandardError.ReadToEndAsync()
-    if (-not $process.WaitForExit(120000)) {
-        $process.Kill()
+    try {
+        [void]$process.Start()
+        $outputTask = $process.StandardOutput.ReadToEndAsync()
+        $errorTask = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit(120000)) {
+            $process.Kill()
+            $process.WaitForExit()
+            throw 'Kiem thu qua 120 giay.'
+        }
         $process.WaitForExit()
-        $outputTask.Result | Set-Content (Join-Path $images 'stdout.txt') -Encoding UTF8
-        $errorTask.Result | Set-Content (Join-Path $images 'stderr.txt') -Encoding UTF8
-        $outputTask.Result | Write-Output
-        throw 'Verification timed out; see images/stdout.txt.'
+        [IO.File]::WriteAllText((Join-Path $images 'stdout.txt'), $outputTask.Result, (New-Object Text.UTF8Encoding($false)))
+        [IO.File]::WriteAllText((Join-Path $images 'stderr.txt'), $errorTask.Result, (New-Object Text.UTF8Encoding($false)))
+        Write-Output $outputTask.Result
+        if ($errorTask.Result) { Write-Output $errorTask.Result }
+        if ($process.ExitCode -ne 0) { throw 'Kiem thu khong dat; xem images/verification.txt.' }
+    } finally { $process.Dispose() }
+    foreach ($app in 'library','clinic','billiards') {
+        foreach ($image in '01_main_screen.png','02_crud_screen.png','03_transaction_screen.png','04_report_screen.png','05_error_handling.png') {
+            if (-not (Test-Path -LiteralPath (Join-Path $images "$app\$image"))) { throw "Thieu anh: $app/$image" }
+        }
     }
-    $process.WaitForExit()
-    $outputTask.Result | Set-Content (Join-Path $images 'stdout.txt') -Encoding UTF8
-    $errorTask.Result | Set-Content (Join-Path $images 'stderr.txt') -Encoding UTF8
-    $outputTask.Result | Write-Output
-    $errorTask.Result | Write-Output
-    $verificationExitCode = $process.ExitCode
-    $process.Dispose()
-    $global:LASTEXITCODE = $verificationExitCode
-    if ($LASTEXITCODE -ne 0) { throw 'Kiểm tra tích hợp không thành công; xem images/verification.txt.' }
+    Write-Output ('Ket qua va 15 anh: ' + $images)
 } finally {
     if ($created) {
-        & SqlLocalDB.exe stop $instance -k | Out-Null
-        & SqlLocalDB.exe delete $instance | Out-Null
-        Remove-Item $tempDb -Recurse -Force -ErrorAction SilentlyContinue
+        & $taskLocalDb.Source stop $taskInstance -k | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Khong dung duoc instance kiem thu; giu file du lieu.' }
+        & $taskLocalDb.Source delete $taskInstance | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Khong xoa duoc instance kiem thu; giu file du lieu.' }
     }
+    if ($taskInstance -notmatch '^Bt668Verify_[0-9a-f]{32}$' -or
+        -not [string]::Equals([IO.Path]::GetDirectoryName($taskTempDb), $taskTempRoot.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Duong dan don dep CSDL tam khong hop le.'
+    }
+    if (Test-Path -LiteralPath $taskTempDb) { Remove-Item -LiteralPath $taskTempDb -Recurse -Force }
 }
 
